@@ -1,0 +1,23 @@
+{
+  "name": "cortex-dashboard",
+  "version": "1.0.0",
+  "description": "Cortex Dashboard - AI agent that reshapes its own interface",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "nodemon server/index.js",
+    "build": "echo 'Static files ready'",
+    "test": "node test/test.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "ws": "^8.13.0",
+    "node-fetch": "^3.3.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": ["ai", "dashboard", "automation", "crypto", "trading"],
+  "author": "Cortex",
+  "license": "MIT"
+}
