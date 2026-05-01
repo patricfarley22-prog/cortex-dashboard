@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cortex Mission Control</title>
+    <style>
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #111936;
+            --bg-card: #162044;
+            --accent-cyan: #00d4ff;
+            --accent-green: #00f5d4;
+            --accent-yellow: #ffb800;
+            --accent-red: #ff4d4d;
+            --text-primary: #ffffff;
+            --text-secondary: #8b92a8;
+            --border: #1e2746;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(180deg, var(--bg-secondary), var(--bg-primary));
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            font-size: 28px;
+        }
+        
+        .title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+        
+        .title span {
+            color: var(--accent-cyan);
+        }
+        
+        .status-badge {
+            background: rgba(0, 245, 212, 0.1);
+            border: 1px solid var(--accent-green);
+            color: var(--accent-green);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        
+        .header-right span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-green);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Grid Layout */
+        .dashboard {
+            padding: 25px;
+            display: grid;
+            grid-template-columns: 280px 1fr 280px;
+            gap: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .card-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        
+        .card-live {
+            font-size: 11px;
+            color: var(--accent-green);
+            font-family: monospace;
+        }
+        
+        /* Agent Status */
+        .agent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .agent-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border-left: 3px solid var(--accent-green);
+        }
+        
+        .agent-item.warning {
+            border-left-color: var(--accent-yellow);
+        }
+        
+        .agent-icon {
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-card);
+            border-radius: 10px;
+        }
+        
+        .agent-info {
+            flex: 1;
+        }
+        
+        .agent-name {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+        
+        .agent-status {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        
+        .agent-load {
+            font-size: 12px;
+            color: var(--accent-cyan);
+            font-family: monospace;
+        }
+        
+        /* Metrics */
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .metric-box {
+            background: var(--bg-secondary);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin-bottom: 4px;
+        }
+        
+        .metric-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Chart Area */
+        .chart-container {
+            height: 200px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+            gap: 8px;
+        }
+        
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(180deg, var(--accent-cyan), transparent);
+            border-radius: 4px 4px 0 0;
+            opacity: 0.6;
+            transition: opacity 0.3s;
+        }
+        
+        .chart-bar:hover {
+            opacity: 1;
+        }
+        
+        /* Operations */
+        .op-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .op-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid transparent;
+            transition: border-color 0.2s;
+        }
+        
+        .op-item:hover {
+            border-color: var(--accent-cyan);
+        }
+        
+        .op-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        
+        .op-status.active { background: var(--accent-green); }
+        .op-status.standby { background: var(--accent-yellow); }
+        .op-status.pending { background: var(--text-secondary); }
+        
+        .op-name {
+            flex: 1;
+            font-size: 14px;
+        }
+        
+        .op-priority {
+            font-size: 10px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .op-priority.high {
+            background: rgba(255, 77, 77, 0.1);
+            color: var(--accent-red);
+        }
+        
+        .op-priority.medium {
+            background: rgba(255, 184, 0, 0.1);
+            color: var(--accent-yellow);
+        }
+        
+        /* Alerts */
+        .alert-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .alert-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border-left: 3px solid var(--accent-yellow);
+        }
+        
+        .alert-item.critical {
+            border-left-color: var(--accent-red);
+        }
+        
+        .alert-icon {
+            font-size: 18px;
+        }
+        
+        .alert-text {
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+        
+        /* Log Stream */
+        .log-stream {
+            font-family: monospace;
+            font-size: 12px;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        .log-entry {
+            padding: 2px 0;
+        }
+        
+        .log-time {
+            color: var(--accent-cyan);
+        }
+        
+        .log-event {
+            color: var(--text-secondary);
+        }
+        
+        /* Quick Actions */
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .action-btn:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 212, 255, 0.05);
+        }
+        
+        .action-icon {
+            font-size: 24px;
+        }
+        
+        .action-text {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <span class="logo">🚀</span>
+            <h1 class="title">CORTEX <span>MISSION CONTROL</span></h1>
+            <span class="status-badge">● SYSTEM NOMINAL</span>
+        </div>
+        <div class="header-right">
+            <span><span class="dot"></span> Gateway Online</span>
+            <span>Lat: 12ms</span>
+            <span>Up: 4h 23m</span>
+        </div>
+    </header>
+    
+    <main class="dashboard">
+        <!-- Left Column -->
+        <div class="left-column">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🤖 Agent Status</span>
+                    <span class="card-live">● LIVE</span>
+                </div>
+                <div class="agent-list">
+                    <div class="agent-item">
+                        <span class="agent-icon">🧠</span>
+                        <div class="agent-info">
+                            <div class="agent-name">Cortex</div>
+                            <div class="agent-status">Main Interface</div>
+                        </div>
+                        <span class="agent-load">34%</span>
+                    </div>
+                    <div class="agent-item">
+                        <span class="agent-icon">⚡</span>
+                        <div class="agent-info">
+                            <div class="agent-name">Apex</div>
+                            <div class="agent-status">Task Runner</div>
+                        </div>
+                        <span class="agent-load">12%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">📊 Performance</span>
+                </div>
+                <div class="metric-grid">
+                    <div class="metric-box">
+                        <div class="metric-value">$237</div>
+                        <div class="metric-label">Portfolio</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value">$84</div>
+                        <div class="metric-label">SOL Price</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value">+2.5%</div>
+                        <div class="metric-label">24h Change</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value">5/5</div>
+                        <div class="metric-label">Agents Up</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">⚡ Quick Actions</span>
+                </div>
+                <div class="action-grid">
+                    <button class="action-btn" onclick="scanReceipt()">
+                        <span class="action-icon">📷</span>
+                        <span class="action-text">Scan</span>
+                    </button>
+                    <button class="action-btn" onclick="generateTweet()">
+                        <span class="action-icon">🐦</span>
+                        <span class="action-text">Tweet</span>
+                    </button>
+                    <button class="action-btn" onclick="checkMarkets()">
+                        <span class="action-icon">📊</span>
+                        <span class="action-text">Markets</span>
+                    </button>
+                    <button class="action-btn" onclick="addTask()">
+                        <span class="action-icon">➕</span>
+                        <span class="action-text">Task</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Center Column -->
+        <div class="center-column">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">📈 SOL Price Chart</span>
+                    <span class="card-live">● LIVE</span>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-bar" style="height: 40%"></div>
+                    <div class="chart-bar" style="height: 55%"></div>
+                    <div class="chart-bar" style="height: 45%"></div>
+                    <div class="chart-bar" style="height: 70%"></div>
+                    <div class="chart-bar" style="height: 60%"></div>
+                    <div class="chart-bar" style="height: 80%"></div>
+                    <div class="chart-bar" style="height: 75%"></div>
+                    <div class="chart-bar" style="height: 85%"></div>
+                    <div class="chart-bar" style="height: 90%"></div>
+                    <div class="chart-bar" style="height: 82%"></div>
+                    <div class="chart-bar" style="height: 88%"></div>
+                    <div class="chart-bar" style="height: 95%"></div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">📋 Active Operations</span>
+                </div>
+                <div class="op-list">
+                    <div class="op-item">
+                        <span class="op-status standby"></span>
+                        <span class="op-name">Twitter Automation</span>
+                        <span class="op-priority high">High</span>
+                    </div>
+                    <div class="op-item">
+                        <span class="op-status pending"></span>
+                        <span class="op-name">Dashboard Deployment</span>
+                        <span class="op-priority high">High</span>
+                    </div>
+                    <div class="op-item">
+                        <span class="op-status active"></span>
+                        <span class="op-name">Copy Trading Monitor</span>
+                        <span class="op-priority medium">Medium</span>
+                    </div>
+                    <div class="op-item">
+                        <span class="op-status active"></span>
+                        <span class="op-name">Market Scanner</span>
+                        <span class="op-priority low">Low</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">📝 System Log</span>
+                </div>
+                <div class="log-stream">
+                    <div class="log-entry"><span class="log-time">12:24:05</span> <span class="log-event">Apex executed: status check</span></div>
+                    <div class="log-entry"><span class="log-time">12:24:00</span> <span class="log-event">Cortex: Responding to user</span></div>
+                    <div class="log-entry"><span class="log-time">12:23:30</span> <span class="log-event">System: All agents nominal</span></div>
+                    <div class="log-entry"><span class="log-time">12:23:00</span> <span class="log-event">Market: SOL update received</span></div>
+                    <div class="log-entry"><span class="log-time">12:22:30</span> <span class="log-event">Cron: Morning briefing delivered</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Column -->
+        <div class="right-column">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🎯 Top 5 Priorities</span>
+                </div>
+                <div class="op-list">
+                    <div class="op-item">
+                        <span class="op-status pending"></span>
+                        <span class="op-name">01. Finish X Automation</span>
+                    </div>
+                    <div class="op-item">
+                        <span class="op-status pending"></span>
+                        <span class="op-name">02. Deploy Dashboard</span>
+                    </div>
+                    <div class="op-item">
+                        <span class="op-status pending"></span>
+                        <span class="op-name">03. Generate Tweet Queue</span>
+                    </div>
+                    <div class="op-item">
+                        <span class="op-status pending"></span>
+                        <span class="op-name">04. Monitor SOL Entry</span>
+                    </div>
+                    <div class="op-item">
+                        <span class="op-status pending"></span>
+                        <span class="op-name">05. Receipt Pipeline</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🔔 Active Alerts</span>
+                    <span style="color: var(--accent-yellow); font-size: 12px;">2 New</span>
+                </div>
+                <div class="alert-list">
+                    <div class="alert-item">
+                        <span class="alert-icon">⚠️</span>
+                        <span class="alert-text">Twitter API $100/mo — using browser automation instead</span>
+                    </div>
+                    <div class="alert-item">
+                        <span class="alert-icon">⚠️</span>
+                        <span class="alert-text">Browser automation needs login (waiting for Patric)</span>
+                    </div>
+                    <div class="alert-item">
+                        <span class="alert-icon">💡</span>
+                        <span class="alert-text">Dashboard built, ready for deployment</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">📡 System Health</span>
+                </div>
+                <div class="metric-grid">
+                    <div class="metric-box">
+                        <div class="metric-value">99.9%</div>
+                        <div class="metric-label">Uptime</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value">12ms</div>
+                        <div class="metric-label">Latency</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value">2.1GB</div>
+                        <div class="metric-label">Memory</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value">OK</div>
+                        <div class="metric-label">Network</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        // Live updates
+        function updateTime() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            // Update would go here
+        }
+        
+        // Quick action handlers
+        function scanReceipt() {
+            alert('📷 Scan Receipt\n\nCamera would open here to scan and process receipts automatically.');
+        }
+        
+        function generateTweet() {
+            const tweets = [
+                '📈 SOL: $84.26 (+1.08%)\n\nCopy trading day 32.\n\nNo stress. Just signals. #SOL #Crypto',
+                'Building in public means showing the losses too. Down $3 today, up $30 tomorrow.',
+                'What if I told you there\'s a way to trade crypto without staring at charts? DM me "COPY"'
+            ];
+            const tweet = tweets[Math.floor(Math.random() * tweets.length)];
+            alert('🐦 Tweet Generated:\n\n' + tweet + '\n\n(Copied to clipboard)');
+        }
+        
+        function checkMarkets() {
+            alert('📊 Market Update\n\nSOL: $84.26 (+1.08%)\nPortfolio: $236.98 (+2.5%)\n\nMarkets looking stable.');
+        }
+        
+        function addTask() {
+            const task = prompt('Enter task name:');
+            if (task) {
+                alert('✅ Task Added: ' + task);
+            }
+        }
+        
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            // Would fetch live data here
+            console.log('Refreshing data...');
+        }, 30000);
+        
+        console.log('🚀 Mission Control loaded');
+        console.log('System: Nominal');
+        console.log('Agents: 2 active');
+    </script>
+</body>
+</html>

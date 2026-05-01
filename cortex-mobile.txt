@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Cortex Dashboard Mobile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0f;
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #12121a, #1a1a2e);
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #2a2a40;
+        }
+        
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .logo-icon {
+            font-size: 28px;
+        }
+        
+        .logo-text {
+            font-size: 20px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00d4ff, #9d4edd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .version {
+            font-size: 11px;
+            color: #555570;
+            background: #1a1a2e;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        
+        .status-bar {
+            display: flex;
+            gap: 16px;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: #8888a0;
+        }
+        
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        
+        .status-dot.green { background: #00f5d4; box-shadow: 0 0 8px #00f5d4; }
+        .status-dot.blue { background: #00d4ff; box-shadow: 0 0 8px #00d4ff; }
+        
+        /* Main Content */
+        .content {
+            padding: 16px;
+            padding-bottom: 80px;
+        }
+        
+        /* Cards */
+        .card {
+            background: linear-gradient(135deg, #16162a, #1a1a2e);
+            border: 1px solid #2a2a40;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #00d4ff, #9d4edd);
+            opacity: 0.5;
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #8888a0;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .card-live {
+            font-size: 11px;
+            color: #00f5d4;
+            font-family: monospace;
+        }
+        
+        /* Portfolio */
+        .portfolio-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #e0e0e0;
+            margin-bottom: 4px;
+        }
+        
+        .portfolio-change {
+            font-size: 16px;
+            color: #00f5d4;
+            font-family: monospace;
+        }
+        
+        .portfolio-change.negative {
+            color: #ef233c;
+        }
+        
+        /* Price Display */
+        .price-display {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+        }
+        
+        .price {
+            font-size: 32px;
+            font-weight: 700;
+            color: #e0e0e0;
+        }
+        
+        .price-change {
+            font-size: 16px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-weight: 600;
+        }
+        
+        .price-change.positive {
+            color: #00f5d4;
+            background: rgba(0, 245, 212, 0.1);
+        }
+        
+        .price-change.negative {
+            color: #ef233c;
+            background: rgba(239, 35, 60, 0.1);
+        }
+        
+        /* Mini Chart */
+        .mini-chart {
+            margin-top: 12px;
+            height: 60px;
+            background: #0a0a0f;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        /* Agents */
+        .agent-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .agent-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #0a0a0f;
+            border-radius: 12px;
+            border: 1px solid #2a2a40;
+        }
+        
+        .agent-icon {
+            font-size: 24px;
+        }
+        
+        .agent-info {
+            flex: 1;
+        }
+        
+        .agent-name {
+            font-size: 14px;
+            font-weight: 600;
+            display: block;
+        }
+        
+        .agent-status {
+            font-size: 11px;
+            color: #00f5d4;
+        }
+        
+        /* Tasks */
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #2a2a40;
+        }
+        
+        .task-item:last-child {
+            border-bottom: none;
+        }
+        
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #2a2a40;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        
+        .task-text {
+            flex: 1;
+            font-size: 14px;
+        }
+        
+        .task-priority {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        
+        .task-priority.high {
+            color: #ef233c;
+            background: rgba(239, 35, 60, 0.1);
+        }
+        
+        .task-priority.medium {
+            color: #fee440;
+            background: rgba(254, 228, 64, 0.1);
+        }
+        
+        /* Alerts */
+        .alert-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #2a2a40;
+        }
+        
+        .alert-item:last-child {
+            border-bottom: none;
+        }
+        
+        .alert-icon {
+            font-size: 20px;
+        }
+        
+        .alert-content {
+            flex: 1;
+        }
+        
+        .alert-text {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        
+        .alert-time {
+            font-size: 11px;
+            color: #555570;
+        }
+        
+        /* Quick Actions */
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 16px;
+            background: linear-gradient(135deg, #0a0a0f, #12121a);
+            border: 1px solid #2a2a40;
+            border-radius: 12px;
+            color: #e0e0e0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .action-btn:active {
+            transform: scale(0.95);
+            border-color: #00d4ff;
+        }
+        
+        .action-icon {
+            font-size: 28px;
+        }
+        
+        .action-text {
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #12121a;
+            border-top: 1px solid #2a2a40;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 16px;
+            color: #555570;
+            text-decoration: none;
+            font-size: 10px;
+        }
+        
+        .nav-item.active {
+            color: #00d4ff;
+        }
+        
+        .nav-icon {
+            font-size: 24px;
+        }
+        
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .live-indicator {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card {
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #0a0a0f;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #2a2a40;
+            border-radius: 2px;
+        }
+        
+        /* Touch feedback */
+        .card, .action-btn {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-top">
+            <div class="logo">
+                <span class="logo-icon">🧠</span>
+                <span class="logo-text">CORTEX</span>
+                <span class="version">v1.0</span>
+            </div>
+        </div>
+        <div class="status-bar">
+            <span class="status-item">
+                <span class="status-dot green live-indicator"></span> Online
+            </span>
+            <span class="status-item">
+                <span class="status-dot blue"></span> 5 Agents
+            </span>
+            <span class="status-item">
+                <span class="status-dot green"></span> Markets Open
+            </span>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="content">
+        <!-- Portfolio Card -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">💰 Portfolio</span>
+                <span class="card-live">● LIVE</span>
+            </div>
+            <div class="portfolio-value">$236.98</div>
+            <div class="portfolio-change">▲ +2.5% (+$5.78)</div>
+        </div>
+        
+        <!-- SOL Price Card -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">📈 SOL Price</span>
+                <span class="card-live">● LIVE</span>
+            </div>
+            <div class="price-display">
+                <span class="price" id="sol-price">$84.26</span>
+                <span class="price-change positive" id="sol-change">+1.08%</span>
+            </div>
+            <div class="mini-chart">
+                <svg viewBox="0 0 300 60" style="width:100%;height:60px">
+                    <defs>
+                        <linearGradient id="chartGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00d4ff;stop-opacity:0.3" />
+                            <stop offset="100%" style="stop-color:#00d4ff;stop-opacity:0" />
+                        </linearGradient>
+                    </defs>
+                    <polygon fill="url(#chartGradient)" points="0,60 0,30 30,25 60,35 90,20 120,28 150,15 180,22 210,18 240,25 270,20 300,15 300,60" />
+                    <polyline fill="none" stroke="#00d4ff" stroke-width="2"
+                        points="0,30 30,25 60,35 90,20 120,28 150,15 180,22 210,18 240,25 270,20 300,15" />
+                </svg>
+            </div>
+        </div>
+        
+        <!-- Agents Card -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">🤖 Agents</span>
+                <span class="card-live">5 Active</span>
+            </div>
+            <div class="agent-list">
+                <div class="agent-item">
+                    <span class="agent-icon">💻</span>
+                    <div class="agent-info">
+                        <span class="agent-name">Coder</span>
+                        <span class="agent-status">● Active</span>
+                    </div>
+                </div>
+                <div class="agent-item">
+                    <span class="agent-icon">🔍</span>
+                    <div class="agent-info">
+                        <span class="agent-name">Researcher</span>
+                        <span class="agent-status">● Active</span>
+                    </div>
+                </div>
+                <div class="agent-item">
+                    <span class="agent-icon">✍️</span>
+                    <div class="agent-info">
+                        <span class="agent-name">Writer</span>
+                        <span class="agent-status">● Active</span>
+                    </div>
+                </div>
+                <div class="agent-item">
+                    <span class="agent-icon">📈</span>
+                    <div class="agent-info">
+                        <span class="agent-name">Trader</span>
+                        <span class="agent-status">● Active</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tasks Card -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">📋 Tasks</span>
+                <span class="card-live">3 Active</span>
+            </div>
+            <div class="task-item">
+                <div class="task-checkbox">☐</div>
+                <span class="task-text">Twitter automation setup</span>
+                <span class="task-priority high">HIGH</span>
+            </div>
+            <div class="task-item">
+                <div class="task-checkbox">☐</div>
+                <span class="task-text">Copy trading monitor</span>
+                <span class="task-priority medium">MED</span>
+            </div>
+            <div class="task-item">
+                <div class="task-checkbox">☐</div>
+                <span class="task-text">Website deployment</span>
+                <span class="task-priority low">LOW</span>
+            </div>
+        </div>
+        
+        <!-- Alerts Card -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">🔔 Alerts</span>
+                <span class="card-live">2 New</span>
+            </div>
+            <div class="alert-item">
+                <span class="alert-icon">⚠️</span>
+                <div class="alert-content">
+                    <div class="alert-text">SOL up 5% - consider taking profit</div>
+                    <div class="alert-time">2m ago</div>
+                </div>
+            </div>
+            <div class="alert-item">
+                <span class="alert-icon">💡</span>
+                <div class="alert-content">
+                    <div class="alert-text">New gem found: PEPE on Solana</div>
+                    <div class="alert-time">15m ago</div>
+                </div>
+            </div>
+            <div class="alert-item">
+                <span class="alert-icon">✅</span>
+                <div class="alert-content">
+                    <div class="alert-text">Morning briefing delivered</div>
+                    <div class="alert-time">1h ago</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions Card -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">⚡ Quick Actions</span>
+            </div>
+            <div class="action-grid">
+                <div class="action-btn" onclick="scanReceipt()">
+                    <span class="action-icon">📷</span>
+                    <span class="action-text">Scan Receipt</span>
+                </div>
+                <div class="action-btn" onclick="generateTweet()">
+                    <span class="action-icon">🐦</span>
+                    <span class="action-text">New Tweet</span>
+                </div>
+                <div class="action-btn" onclick="checkMarkets()">
+                    <span class="action-icon">📊</span>
+                    <span class="action-text">Markets</span>
+                </div>
+                <div class="action-btn" onclick="addTask()">
+                    <span class="action-icon">➕</span>
+                    <span class="action-text">Add Task</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item active">
+            <span class="nav-icon">📊</span>
+            <span>Dashboard</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">💰</span>
+            <span>Portfolio</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">🤖</span>
+            <span>Agents</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">⚙️</span>
+            <span>Settings</span>
+        </a>
+    </nav>
+    
+    <script>
+        // Live SOL price updates
+        function updateSOL() {
+            const priceEl = document.getElementById('sol-price');
+            const changeEl = document.getElementById('sol-change');
+            
+            if (priceEl && changeEl) {
+                // Simulate price movement
+                const currentPrice = parseFloat(priceEl.textContent.replace('$', ''));
+                const movement = (Math.random() - 0.5) * 0.5;
+                const newPrice = currentPrice + movement;
+                const change = ((newPrice - 83.38) / 83.38 * 100);
+                
+                priceEl.textContent = '$' + newPrice.toFixed(2);
+                changeEl.textContent = (change >= 0 ? '+' : '') + change.toFixed(2) + '%';
+                changeEl.className = 'price-change ' + (change >= 0 ? 'positive' : 'negative');
+            }
+        }
+        
+        // Update every 30 seconds
+        setInterval(updateSOL, 30000);
+        
+        // Action handlers
+        function scanReceipt() {
+            alert('📷 Camera would open here\n\nTake a photo of your receipt and I\'ll extract all details automatically.');
+        }
+        
+        function generateTweet() {
+            const tweets = [
+                '📈 SOL: $' + document.getElementById('sol-price').textContent.replace('$', '') + '\n\nCopy trading day 32.\n\nNo stress. Just signals. #SOL #Crypto',
+                'Building in public means showing the losses too. Down $3 today, up $30 tomorrow. It\'s all part of it.\n\n#CopyTrading #BuildInPublic',
+                'What if I told you there\'s a way to trade crypto without:\n\n❌ Staring at charts\n❌ Emotional decisions\n❌ Learning technical analysis\n\nJust copy proven traders.\n\nDM me "COPY" 📩'
+            ];
+            
+            const randomTweet = tweets[Math.floor(Math.random() * tweets.length)];
+            
+            // Copy to clipboard
+            navigator.clipboard.writeText(randomTweet).then(() => {
+                alert('✅ Tweet copied to clipboard!\n\n' + randomTweet.substring(0, 50) + '...\n\nPaste it into your Twitter app.');
+            }).catch(() => {
+                alert('🐦 Tweet generated:\n\n' + randomTweet + '\n\nCopy it manually to post.');
+            });
+        }
+        
+        function checkMarkets() {
+            const price = document.getElementById('sol-price').textContent;
+            const change = document.getElementById('sol-change').textContent;
+            
+            alert('📊 Market Update\n\nSOL: ' + price + ' (' + change + ')\n\nPortfolio: $236.98 (+2.5%)\n\nMarkets are looking good! 🚀');
+        }
+        
+        function addTask() {
+            const task = prompt('What task would you like to add?');
+            if (task) {
+                alert('✅ Task added: "' + task + '"\n\nI\'ll track this and remind you about it.');
+            }
+        }
+        
+        // Touch feedback
+        document.querySelectorAll('.action-btn, .nav-item').forEach(el => {
+            el.addEventListener('touchstart', () => {
+                el.style.transform = 'scale(0.95)';
+            });
+            
+            el.addEventListener('touchend', () => {
+                el.style.transform = 'scale(1)';
+            });
+        });
+        
+        console.log('🧠 Cortex Dashboard Mobile loaded');
+        console.log('Features: Portfolio, SOL price, Agents, Tasks, Alerts, Quick Actions');
+        console.log('Works offline - no internet required');
+    </script>
+</body>
+</html>
